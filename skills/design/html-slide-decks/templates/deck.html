@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Deck title</title>
+<style>
+  @page { size: 13.333in 8.333in; margin: 0 }
+  * { box-sizing: border-box }
+  html, body { margin: 0; background: #000; color: #fff;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif }
+  section.slide { width: 1280px; height: 800px; overflow: hidden; position: relative;
+    background: #000; page-break-after: always; break-after: page;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 72px; align-items: center }
+  section.slide:last-child { page-break-after: auto; break-after: auto }
+  h1 { font-size: 56px; line-height: 1.05; margin: 0 0 24px }
+  p, li { font-size: 24px; line-height: 1.4; color: #d0d0d0 }
+  img.shot { max-height: 640px; max-width: 100%; justify-self: center; border-radius: 28px }
+  @media print { html, body { background: #000 } }
+</style></head><body>
+<!-- Max four slides. Screenshots are REAL captures of the product, never mockups. -->
+<section class="slide">
+  <div><h1>One clear headline</h1><p>One supporting sentence.</p></div>
+  <img class="shot" src="assets/shot-1.png" alt="Home screen">
+</section>
+<section class="slide">
+  <img class="shot" src="assets/shot-2.png" alt="Main flow">
+  <div><h1>What changes for the user</h1>
+    <ul><li>Benefit one</li><li>Benefit two</li></ul></div>
+</section>
+</body></html>
