@@ -70,7 +70,7 @@ Mote asks nothing and refuses nothing: every command, edit and connector call ru
 ## Moving from Hermes
 1. Copy the profile's soul into `SOUL.md`, its memory into `BODY.md`, its skills into `skills/`, and each credential with `mote secret`.
 2. Point Servant at the new home (`agent` in its `config.json`), restart its worker, then stop the Hermes services. Nothing of Servant's uses them any more, and chats begun on Hermes continue. Servant's `docs/agent.md` has the full steps.
-3. What Mote does not have: a webhook receiver, a scheduler that is always up, subagents, a browser that clicks, and approval prompts. Use a connector, a shell command or the calendar. (`issue-to-prototype-webhook` still describes the Hermes webhook platform.)
+3. What Mote does not have: a scheduler that is always up, subagents, a browser that clicks, and approval prompts. Use a connector, a shell command or the calendar. Webhooks are a plugin: see `issue-to-prototype-webhook`.
 4. A subagent becomes `mote "<task>"` from the agent's own shell: a new session with the same home and none of the conversation.
 5. There is no "Approval required" card any more. What a person's agent may do is set in Servant (roles and entitlements) and on the machine.
 
