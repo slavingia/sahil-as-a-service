@@ -1,11 +1,11 @@
 ---
 name: feedback-loop
-description: "Run a chat feedback loop: terse feedback in Telegram/Servant becomes a branch, a fix, screenshots for approval, then merge and reply with before/after."
+description: "Run a chat feedback loop: terse feedback in Servant becomes a branch, a fix, screenshots for approval, then merge and reply with before/after."
 ---
 
 # Feedback loop (chat -> issue -> fix -> build -> reply)
 
-**When to use:** a designated chat (Telegram group, Servant channel/thread) is where people drop UI/UX feedback on an app, often in terse or voice-dictated fragments, and you own turning it into shipped changes. Pairs with `deliver-artifacts-to-humans` and `tester-release`.
+**When to use:** a designated chat (a Servant channel or thread) is where people drop UI/UX feedback on an app, often in terse or voice-dictated fragments, and you own turning it into shipped changes. Pairs with `deliver-artifacts-to-humans` and `tester-release`.
 
 Contract: **apply on a feedback branch -> send screenshots back -> merge only after the person approves.** Never commit straight to the integration branch for chat feedback.
 

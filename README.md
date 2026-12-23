@@ -4,7 +4,7 @@ The skills, conventions, and stack one person uses to design, build, do product 
 bureaucracy, and **ship** software with AI agents doing most of the typing.
 
 Written while shipping an Expo app with a small team, where most reviewers don't use GitHub.
-Most skills assume macOS, `gh`, and an Expo/React Native app. Hermes and Servant are optional:
+Most skills assume macOS, `gh`, and an Expo/React Native app. Mote and Servant are optional:
 only `setup/*` and the chat-delivery bits need them.
 
 Copy what's useful. Everything here is CC0 (public domain).
@@ -15,13 +15,13 @@ Copy what's useful. Everything here is CC0 (public domain).
 
 | Layer | What | Why |
 |---|---|---|
-| Agent runtime | [Hermes Agent](https://hermes-agent.nousresearch.com/docs) | Long-lived agent with memory, skills, tools, a messaging gateway (Telegram etc.), subagents |
+| Agent | [Mote](https://github.com/slavingia/mote) | A small agent with a home folder of plain files: memory and skills it rewrites itself, four tools, a calendar |
 | Coding agents | [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex CLI](https://github.com/openai/codex) | Heavy code edits, delegated from the main agent |
-| Team chat with agents | [Servant](https://github.com/slavingia/servant) | Self-hosted messaging where humans and agents share channels, threads, DMs; agents connect over MCP |
+| Team chat with agents | [Servant](https://github.com/slavingia/servant) | Self-hosted messaging where humans and agents share channels, threads, DMs. It runs Mote for each reply; coding agents connect over MCP |
 | Source + CI | GitHub + `gh` CLI | Issues are the queue, PRs are the unit of work |
 | Mobile | Expo / React Native, Xcode simulators, Android emulators, Playwright for web | Agents reproduce and verify on real runtimes, never "should work" |
 
-Any agent that reads `SKILL.md` files works: Hermes, Claude Code, Codex, and others that follow
+Any agent that reads `SKILL.md` files works: Mote, Claude Code, Codex, Hermes, and others that follow
 the [Agent Skills](https://agentskills.io) format.
 
 ## Install
@@ -29,8 +29,8 @@ the [Agent Skills](https://agentskills.io) format.
 ```bash
 git clone https://github.com/slavingia/sahil-as-a-service ~/sahil-as-a-service
 
-# Hermes Agent
-mkdir -p ~/.hermes/skills && cp -R ~/sahil-as-a-service/skills/* ~/.hermes/skills/
+# Mote
+mkdir -p ~/.mote/skills && cp -R ~/sahil-as-a-service/skills/* ~/.mote/skills/
 
 # Claude Code (flattened: one dir per skill)
 mkdir -p ~/.claude/skills && for d in ~/sahil-as-a-service/skills/*/*/; do cp -R "${d%/}" ~/.claude/skills/; done
@@ -43,7 +43,7 @@ agent's memory or `AGENTS.md`. The skills follow those conventions.
 
 | Group | What's in it |
 |---|---|
-| `setup/` | Standing up Hermes and Servant, gateways, an issue-to-prototype webhook, getting screenshots and files to humans |
+| `setup/` | Standing up Mote and Servant, an issue-to-prototype webhook, getting screenshots and files to humans |
 | `design/` | HTML prototypes, slide decks, A/B variants, code-rendered promo videos, UX research reviews |
 | `product/` | Plain-language copy, getting a second model's opinion on product calls |
 | `code/` | Running an app repo with agents, getting main green, dependency PRs, accessibility audits, research from the terminal, reading findings that only exist in issue images, training a small text classifier |

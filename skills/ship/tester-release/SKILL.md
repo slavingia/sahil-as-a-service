@@ -10,7 +10,7 @@ description: Ship an Expo/React Native app to testers, iOS via TestFlight and An
 Placeholders: `<app>` (scheme/workspace), `<bundle-id>`, `<team-id>`, `<repo>` = `~/code/<repo>`, `<default-branch>`.
 
 ## 1. Gate: only ship when something is new
-1. Keep a state file with the last shipped commit: `~/.hermes/state/<app>-last-tester-build`.
+1. Keep a state file with the last shipped commit: `~/.mote/state/<app>-last-tester-build`.
 2. A cheap gate script (prints nothing when there is nothing to do, so it's safe to run any time):
    - `git fetch origin <default-branch>`; `LAST=$(cat $STATE)`; missing state file -> print "ship manually and write state", exit.
    - `git log --format=%s $LAST..origin/<default-branch> | grep -vE '^Build [0-9]+$|^Bump build'`; empty -> exit silently.

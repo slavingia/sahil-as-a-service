@@ -1,30 +1,35 @@
 ---
 name: servant-stack
-description: Self-host Servant (open-source team messaging with agents), connect your coding agent via its MCP, and hand work to reviewers in threads.
+description: Self-host Servant (open-source team messaging with agents) with Mote as its agent, connect your coding agent via its MCP, and hand work to reviewers in threads.
 ---
 
 # Servant stack (self-host, MCP, reviewer handoff)
 
-**When to use:** standing up github.com/slavingia/servant for a team; letting Hermes/Claude Code/Codex read and post in Servant; shipping something a person must look at (design, QA, content, sign-off) and you'd rather tell them in a chat than make them open GitHub.
+**When to use:** standing up github.com/slavingia/servant for a team; letting Mote/Claude Code/Codex read and post in Servant; shipping something a person must look at (design, QA, content, sign-off) and you'd rather tell them in a chat than make them open GitHub.
 
-Servant is a Node server (no npm deps), an Expo phone/web app, an optional Mac app, an optional relay for a stable address, and an MCP server. Read the repo's `AGENTS.md`, `docs/mcp.md`, `deploy/` and `docs/` before improvising; they are current, this skill is the workflow.
+Servant is a Node server (no npm deps), an Expo phone/web app, an optional Mac app, an optional relay for a stable address, and an MCP server. Read the repo's `docs/how-to-setup.md` first, then `AGENTS.md`, `docs/agent.md` and `docs/mcp.md`, before improvising; they are current, this skill is the workflow.
 
 ## 1. Self-host
-1. Prereqs: Node 22.18+ (runs `.ts` files natively), a Mac or Linux box that stays on, a Hermes install (see `hermes-stack`).
-2. Clone and install: `git clone https://github.com/slavingia/servant ~/code/servant && cd ~/code/servant && npm ci --prefix app`. Use `deploy/mac` (launchd) or `deploy/linux` (systemd) for a durable install.
+1. Prereqs: Node 22.13 or newer, a Mac or Linux box that stays on, and Mote installed on it (see `mote-stack`).
+2. Clone and install: `git clone https://github.com/slavingia/servant ~/code/servant`. The server has no npm dependencies: `cd ~/code/servant/server && node server.mjs` starts it on 127.0.0.1:8787. For a durable install use `deploy/mac/install.sh` (launchd; `--public-url`, `--project-repo` and `--port` set the address, first project and port) or `deploy/linux` (systemd).
 3. Server data lives in `server/data/` (or `$SERVANT_DATA_DIR`): gitignored, holds the transport key, databases, `config.json`. Back it up; never commit or paste it.
-4. Agents: the owner's agent is your Hermes gateway with the API server enabled (`API_SERVER_ENABLED/KEY/PORT` in `~/.hermes/.env`, bound to 127.0.0.1). Other people get a **restricted member profile** (`config/profiles`): no terminal, file or code tools, memory off. Prove the restriction: ask the member agent to run a shell command; it must refuse and the session log must show no terminal call.
+4. Agent: Servant starts Mote itself, one process for each reply. There is no agent server to run beside it, no port, and no key between the two. In the server's `config.json`:
+   ```json
+   "agent": { "command": "/full/path/to/mote", "home": "~/servant-agent", "envFile": "~/.config/servant/model.env" }
+   ```
+   Give `command` as a full path (a launchd or systemd service has no shell `PATH`; the installers write it for you). `envFile` is a mode-600 file holding only the model's key. Check the home answers before restarting the worker: `MOTE_HOME=~/servant-agent mote "say hello"`. The server then logs `agent: <command> with its home at <home>`.
+   Owners always get the full agent (shell, files, connectors, memory). With `"agentAccess": "limited"`, members get a home with no tools and no memory: a model that can only answer. Prove the restriction: ask a member's agent to run a shell command; it must be unable to, and the session must show no tool call.
 5. Public address: use a **named** tunnel (cloudflared) or the relay, not a quick tunnel, otherwise every restart breaks paired phones. Set `publicUrl` in `config.json`. Keep tunnel credentials mode 600 in a private dir.
 6. Invite people with the CLI (`node server/server.mjs invite`), a link that expires; people type their own name when joining.
 7. Phone builds and OTA: see the repo's `scripts/` and `docs/`; keep bundle ids, team ids and store settings in env vars, not source.
 
 ## 2. Connect your coding agent through the MCP
-1. `cd ~/code/servant/mcp && npm ci`.
-2. Link as a device (blocks until a human approves on their phone: You -> Link a computer). Run it in the background and read its log for the `servant://link-device?...` URL and 6-digit code; give both to the owner. The workspace JSON needs both `server` and `serverKey`. Never mint owner access to skip the tap.
-3. Register with Hermes: `echo Y | hermes mcp add servant --command node --args ~/code/servant/mcp/src/index.ts` (the prompt "Enable all tools?" cancels without the pipe). Start a new session; tools appear as `mcp_servant_*`.
+1. `cd ~/code/servant/app && npm ci --ignore-scripts` (the encryption libraries), then `cd ../mcp && npm ci`.
+2. Link as a device: `node src/index.ts link "<workspace link>" "<device label>"`. It blocks until a human approves on their phone (You -> Link a computer). Run it in the background and read its log for the `servant://link-device?...` URL and the code; give both to the owner. The workspace link is any Servant invite link, or the owner's JSON with both `server` and `serverKey`. Never mint owner access to skip the tap.
+3. Register it. Claude Code: `claude mcp add servant -- node ~/code/servant/mcp/src/index.ts`. Mote: add it to `~/.mote/mcp.json` under `mcpServers` (`"servant": {"command": "node", "args": ["<full path>/mcp/src/index.ts"]}`), then check with `mote mcp servant whoami '{}'`. A new session has the tools.
 4. Tools: `whoami`, `list_people`, `list_conversations`, `read_messages`, `read_thread`, `send_message` (reply in a thread via the root message id), `open_dm` (one id = DM, several = group), `create_channel`, `search`, `ask_agent`, `request_code`, agent-chat helpers.
 5. Posts show as the owner with the device label (flagged "posted by agent" on current servers). Say only what is true: "pushed", not "live"; never post secrets, tokens or invite links.
-6. No MCP tools in a session (API-server chat, cron)? Use the MCP client library from a node script (Node 22 strips types; `npx tsx` fails on top-level await). Message objects carry `id`, not `seq`. Thread roots are message ids.
+6. No MCP tools in a session (a script, a calendar event)? `node mcp/src/handoff.ts help`: it reads and posts in conversations (`post <conversation> "..." --attach a.png b.png`), updates a release checklist, and lists replies since an ask. For anything else use the MCP client library from a node script (Node 22 strips types; `npx tsx` fails on top-level await). Message objects carry `id`, not `seq`. Thread roots are message ids.
 7. Before building any messaging helper, `git fetch && git log origin/main -8` and grep: it probably already exists.
 
 ## 3. Hand work to reviewers in Servant, not GitHub
