@@ -4,7 +4,9 @@
 set -u
 log="${1:?log file}"
 grep -nE '^(✓|✗)|shard [0-9]+/[0-9]+|passed|failed|flaky|skipped|EXIT' "$log" || true
-if grep -qE '✗|FAILED|DIRTY_TREE' "$log" || grep -qE 'flaky: *[1-9]|skipped: *[1-9]' "$log"; then
+# Counts come as "failed: 2" / "failed":2 or as Playwright/Jest "2 failed".
+if grep -qE '✗|FAILED|DIRTY_TREE|EXIT[= ][1-9]' "$log" ||
+   grep -qE '(failed|flaky|skipped)"?: *[1-9]|(^|[^0-9])[1-9][0-9]* (failed|flaky|skipped)' "$log"; then
   echo "VERDICT: NOT CLEAN"; exit 1
 fi
 grep -q 'EXIT=0\|EXIT 0' "$log" || { echo "VERDICT: no exit marker (incomplete)"; exit 2; }

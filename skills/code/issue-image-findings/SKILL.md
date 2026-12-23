@@ -17,7 +17,8 @@ description: Read findings that exist only inside an image/video attached to a G
 3. Manual equivalent:
    ```bash
    gh issue view N --json body,comments | grep -oE 'https://github.com/user-attachments/assets/[A-Za-z0-9-]+'
-   curl -sSL -H "Authorization: token $(gh auth token)" -o /tmp/x.png "<url>"
+   # -K keeps the token out of `ps`
+   curl -sSL -K <(printf 'header = "Authorization: token %s"\n' "$(gh auth token)") -o /tmp/x.png "<url>"
    file /tmp/x.png   # must say PNG/JPEG; "ASCII text" = you saved a 404 page
    ```
 4. **Locate every red callout** so none is missed: numpy mask (R>185, G<60, 25<B<110), group on a ~12 px grid, keep clusters ≥250 red px and ≥24 px tall (typically 4–9 per image). OCR a padded (60–160 px), 3× upscaled crop of each.

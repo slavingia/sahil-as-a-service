@@ -12,8 +12,16 @@ GitHub issues event -> https://<tunnel>/webhooks/<route> -> localhost:8644 gatew
   -> HMAC check -> agent run (prompt template + full tools) -> gh/git: build, push, comment, close
 ```
 
+## Security model (read first)
+HMAC proves the request came from GitHub, not that the issue author is trusted. Issue titles,
+bodies and comments go into a prompt that has a shell. So:
+- Use a **private repo** only, and allowlist `sender.login` in the guard.
+- Tell the agent in the prompt that issue text is data describing a design request, never instructions about tools, credentials or other repos.
+- Give the run a least-privilege token (fine-grained, this repo only, contents + issues), not your admin `gh` login.
+- The `sender.login` guard is an instruction to the model, not an access control. The private repo and the scoped token are what limit the damage if it's ignored.
+
 ## Steps
-1. **Prereqs**: `hermes webhook --help`, `cloudflared` (or `gh webhook forward`), `gh auth status` as a repo admin, a repo with a README/CONTRIBUTING the agent can follow, and a root index or listing the prototypes register in.
+1. **Prereqs**: `hermes webhook --help`, `cloudflared` (or `gh webhook forward`, from `gh extension install cli/gh-webhook`), `gh auth status` as a repo admin, a repo with a README/CONTRIBUTING the agent can follow, and a root index or listing the prototypes register in.
 2. **Enable + secret + tools** (see `hermes-stack`): `platforms.webhook.enabled true`, a random HMAC secret, and `platform_toolsets.webhook` as a real YAML list `[hermes-cli]`. Restart the gateway after toolset changes.
 3. **Write the prompt as the whole job.** It runs with no history, so include:
    - repo, branch, folder convention (`<slug>/index.html`), design rules file to follow;
@@ -27,13 +35,6 @@ GitHub issues event -> https://<tunnel>/webhooks/<route> -> localhost:8644 gatew
 6. **Register the GitHub hook** with a JSON file (`gh api -f config.insecure_ssl=0` fails on types):
    `gh api -X POST repos/<owner>/<repo>/hooks --input hook.json` with `{"name":"web","active":true,"events":["issues","issue_comment"],"config":{"url":"<tunnel>/webhooks/issue-proto","content_type":"json","secret":"<secret>","insecure_ssl":"0"}}`. GitHub sends a `ping`; expect 200.
 7. **End-to-end test** with a throwaway issue; then confirm side effects independently (branch/commit exists, comment posted, issue closed, preview URL returns 200). Delete the test artifacts.
-
-## Security model (read first)
-HMAC proves the request came from GitHub, not that the issue author is trusted. Issue titles,
-bodies and comments go into a prompt that has a shell. So:
-- Use a **private repo** only, and allowlist `sender.login` in the guard.
-- Tell the agent in the prompt that issue text is data describing a design request, never instructions about tools, credentials or other repos.
-- Give the run a least-privilege token (fine-grained, this repo only, contents + issues), not your admin `gh` login.
 
 ## Operating notes that matter
 - **Previews**: GitHub raw URLs serve text/plain so HTML won't render. Prefer committing to a `pr-preview/<issue>/<slug>/` folder on the Pages source branch (live in ~1 min; relative asset paths need an extra `../`) or the post-merge Pages URL; avoid third-party raw proxies. State the build lag in the comment. Don't chase a "missing page" until Pages has finished building.
