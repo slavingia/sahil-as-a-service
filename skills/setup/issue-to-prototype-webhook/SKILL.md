@@ -1,11 +1,13 @@
 ---
 name: issue-to-prototype-webhook
-description: Stand up a local Hermes webhook so a new GitHub issue triggers an agent that builds, ships, comments and closes.
+description: Stand up a local Hermes Agent webhook so a new GitHub issue triggers an agent that builds, ships, comments and closes. Hermes only; Mote has no webhook receiver.
 ---
 
 # Issue -> prototype via a local Hermes webhook
 
-**When to use:** you want your own machine's agent (not a cloud Action, no key in the repo) to react to GitHub issues in real time: build a static prototype or small change, push it, comment with screenshots, close the issue. Builds on `hermes-stack` section 5.
+> This skill was written on [Hermes Agent](https://hermes-agent.nousresearch.com/docs), whose gateway has a webhook platform. [Mote](https://github.com/slavingia/mote) has no webhook receiver, so the commands below don't apply to it. The security model, the prompt shape and the operating notes carry over to any agent you put behind a webhook.
+
+**When to use:** you want your own machine's agent (not a cloud Action, no key in the repo) to react to GitHub issues in real time: build a static prototype or small change, push it, comment with screenshots, close the issue.
 
 ```
 GitHub issues event -> https://<tunnel>/webhooks/<route> -> localhost:8644 gateway
@@ -22,7 +24,13 @@ bodies and comments go into a prompt that has a shell. So:
 
 ## Steps
 1. **Prereqs**: `hermes webhook --help`, `cloudflared` (or `gh webhook forward`, from `gh extension install cli/gh-webhook`), `gh auth status` as a repo admin, a repo with a README/CONTRIBUTING the agent can follow, and a root index or listing the prototypes register in.
-2. **Enable + secret + tools** (see `hermes-stack`): `platforms.webhook.enabled true`, a random HMAC secret, and `platform_toolsets.webhook` as a real YAML list `[hermes-cli]`. Restart the gateway after toolset changes.
+2. **Enable + secret + tools**, in Hermes' **config.yaml** (the `.env` flag alone is not read; keep the file mode 600, since the secret lives in it):
+   ```bash
+   hermes config set platforms.webhook.enabled true
+   hermes config set platforms.webhook.extra.port 8644
+   hermes config set platforms.webhook.extra.secret "$(python3 -c 'import secrets;print(secrets.token_hex(32))')"
+   ```
+   Webhook runs default to a restricted toolset (no terminal/file/gh), so the agent answers "I don't have tools". Set `platform_toolsets.webhook` to a real YAML list (`- hermes-cli`). `hermes config set` stores a list as a *string*; fix the one line by hand, then validate with the Hermes venv python + yaml. Restart the gateway after toolset changes.
 3. **Write the prompt as the whole job.** It runs with no history, so include:
    - repo, branch, folder convention (`<slug>/index.html`), design rules file to follow;
    - payload refs: `{issue.number}`, `{issue.title}`, `{issue.body}`, `{action}`, `{repository.full_name}`;
@@ -49,6 +57,9 @@ bodies and comments go into a prompt that has a shell. So:
 - Cross-cutting infra changes the owner asks for in chat should be done directly, not routed through the issue pipeline.
 
 ## Pitfalls
+- Headless runs hang on Hermes' dangerous-command approval prompt because nobody can approve. Give webhook runs a narrow job and pre-approved commands.
+- `gh webhook forward` (no public URL) needs `admin:repo_hook`. An unclean exit leaves a stale hook that blocks the next start; have the wrapper delete it first. Events sent while it is down are lost.
+- GitHub redelivers on restart. Key work on the delivery or comment id, debounce bursts (about 60 s), and re-read the item from the API just before acting.
 - The default webhook toolset has no terminal/file/gh: runs "succeed" while doing nothing.
 - `WEBHOOK_ENABLED` in `.env` is not read; it must be in config.yaml.
 - A gateway restart rotates a quick tunnel URL; the registered hook then 404s until updated.
