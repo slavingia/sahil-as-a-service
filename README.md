@@ -15,7 +15,7 @@ Copy what's useful. Everything here is CC0 (public domain).
 
 | Layer | What | Why |
 |---|---|---|
-| Agent | [Mote](https://github.com/slavingia/mote) | A small agent with a home folder of plain files: memory and skills it rewrites itself, four tools, a calendar, a Telegram plugin |
+| Agent | [Mote](https://github.com/slavingia/mote) | A small agent with a home folder of plain files: memory and skills it rewrites itself, four tools, a calendar |
 | Coding agents | [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex CLI](https://github.com/openai/codex) | Heavy code edits, delegated from the main agent |
 | Team chat with agents | [Servant](https://github.com/slavingia/servant) | Self-hosted messaging where humans and agents share channels, threads, DMs. It runs Mote for each reply; coding agents connect over MCP |
 | Source + CI | GitHub + `gh` CLI | Issues are the queue, PRs are the unit of work |
@@ -43,7 +43,7 @@ agent's memory or `AGENTS.md`. The skills follow those conventions.
 
 | Group | What's in it |
 |---|---|
-| `setup/` | Standing up Mote and Servant, Telegram, an issue-to-prototype webhook, getting screenshots and files to humans |
+| `setup/` | Standing up Mote and Servant, an issue-to-prototype webhook, getting screenshots and files to humans |
 | `design/` | HTML prototypes, slide decks, A/B variants, code-rendered promo videos, UX research reviews |
 | `product/` | Plain-language copy, getting a second model's opinion on product calls |
 | `code/` | Running an app repo with agents, getting main green, dependency PRs, accessibility audits, research from the terminal, reading findings that only exist in issue images, training a small text classifier |

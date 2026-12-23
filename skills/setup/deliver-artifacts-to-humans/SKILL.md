@@ -1,30 +1,23 @@
 ---
 name: deliver-artifacts-to-humans
-description: Get screenshots, videos, PDFs and memos to a person via chat (Telegram/Servant) or email without them silently failing to arrive.
+description: Get screenshots, videos, PDFs and memos to a person via chat (Servant) or email without them silently failing to arrive.
 ---
 
 # Deliver artifacts to humans
 
 **When to use:** any time you're about to show someone an image, before/after, video, deck or report, or they say "send", "email me this", "didn't send properly", "I can't see it".
 
-How a file leaves a reply depends on what carries the chat:
+In Servant, a file leaves a reply as a line of its own: `MEDIA: /abs/path.png`, with an absolute path to a file that exists. Other chat carriers have their own form.
 
-| Chat | The line that sends a file |
-|---|---|
-| Telegram through Mote's plugin | `![caption](/abs/path.png)` |
-| Servant | `MEDIA: /abs/path.pdf` |
-
-Either way the line stands alone, with an absolute path to a file that exists. Other runtimes have their own form.
-
-## 1. Chat (Telegram and similar)
-**One rule: media is its own message.** The reply that carries a file is a single file line and nothing else.
+## 1. Chat (Servant)
+**One rule: media is its own message.** The reply that carries a file is a single `MEDIA:` line and nothing else.
 1. Do the work, then end the turn with a **text-only** reply: what changed, checks done, limits.
-2. Then one reply per file, each exactly one file line. No words around it and no code fence. One file per reply is the form that works on every carrier.
+2. Then one reply per file, each exactly `MEDIA: /abs/path.png`. No words around it and no code fence.
 3. N files: send file 1 bare; if they ping ("?", "next"), send file 2 bare. Put status text after the last file.
-4. "Didn't send": re-send the same file as a bare line; if the state changed, re-shoot first. If a bare file line fails twice on Telegram, send it with the plugin: `mote telegram send <chat-id> "<caption>" --file /abs/Name.pdf`. It prints `{"ok": true, "message_id": ...}` on success; then reply with one line of text. `.png`, `.jpg`, `.jpeg` and `.webp` go as photos, everything else as a document.
+4. "Didn't send": re-send the same file as a bare line; if the state changed, re-shoot first. If a bare line fails twice, post the file yourself: `node mcp/src/handoff.ts post <conversation> "<caption>" --attach /abs/Name.pdf` from the Servant checkout, check for `posted <id>`, then reply with one line of text.
 5. Files under `/tmp` sometimes don't deliver; copy to a stable folder under `~` and send that path.
 6. Never send an image you need to apologise for in the same message: re-shoot instead.
-7. In Servant: every file in a report becomes its own `MEDIA: /abs/path` line; never list paths as plain text. Documents (PDF, Word, spreadsheets) arrive as attachments the same way. Servant won't send a hidden file, one from a folder that holds credentials, or anything from a restricted agent. Posting through the MCP takes at most 4 attachments per message.
+7. Every file in a report becomes its own `MEDIA:` line; never list paths as plain text. Documents (PDF, Word, spreadsheets) arrive as attachments the same way. Servant won't send a hidden file, one from a folder that holds credentials, or anything from a restricted agent. Posting through the MCP takes at most 4 attachments per message.
 
 ## 2. Build the picture right
 - Composite for comparisons (before/after, light/dark) with PIL: resize to a common **height**, paste with a gap, keep width <= ~1500 px, crop to the region that proves the claim. Size caption canvases to the widest element (`ImageDraw.textlength`), or the URL gets cut off.
@@ -70,10 +63,9 @@ Rules that prevent the usual mistakes:
 - Heredocs containing `&` can trip a terminal tool's backgrounding guard; write the script with a file tool and run it.
 
 ## Pitfalls
-- Asking for both ("send me media" and "email it"): do both channels, one artifact, and in chat reply with exactly one bare file line.
+- Asking for both ("send me media" and "email it"): do both channels, one artifact, and in chat reply with exactly one bare `MEDIA:` line.
 - Screenshots instead of the status someone asked for: "how's it going" wants two sentences.
-- User-sent photos/voice often fail to download in Telegram; ask them to resend.
 
 ## Verify
-- Chat: the next human message reacts to the file (not "didn't send"); for `mote telegram send`, `"ok": true` in its output.
+- Chat: the next human message reacts to the file (not "didn't send"); for a `handoff.ts post`, `posted <id>` in its output.
 - Email: printed `SENT <count>` matches N; for important sends, the Sent-folder IMAP check shows it.
