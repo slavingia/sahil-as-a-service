@@ -33,7 +33,9 @@ def ocr(path):
 report = []
 for i, u in enumerate(urls):
     f = os.path.join(a.out, f"asset{i}")
-    subprocess.check_call(["curl", "-sSL", "-H", f"Authorization: token {token}", "-o", f, u])
+    # The header goes in on stdin (-K -) so the token never shows up in `ps`.
+    subprocess.run(["curl", "-sSL", "-K", "-", "-o", f, u], check=True, text=True,
+                   input=f'header = "Authorization: token {token}"\n')
     kind = subprocess.check_output(["file", "-b", f]).decode()
     if not re.search(r"PNG|JPEG|GIF|WebP", kind):
         report.append(f"## {u}\nnot an image: {kind.strip()}\n"); continue

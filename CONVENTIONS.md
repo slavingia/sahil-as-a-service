@@ -46,4 +46,4 @@ words, and good news first.
 Black background, real app captures, four slides or fewer. HTML source, PDF output.
 
 ## Things that didn't earn their keep
-Scheduled cron jobs, polling loops, and agent status feeds. See the README.
+Recurring cron jobs, polling loops, and agent status feeds. See the README.

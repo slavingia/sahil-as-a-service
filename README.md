@@ -56,7 +56,7 @@ pitfalls, and how to verify. Placeholders are in angle brackets (`<owner>/<repo>
 
 ## What I stopped doing
 
-- **Scheduled jobs and polling loops.** Cron jobs that watch CI, triage issues, post status
+- **Recurring jobs and polling loops.** Cron jobs that watch CI, triage issues, post status
   feeds, or summarize channels kept breaking, spent tokens, and produced feeds nobody read. Ask
   the agent when you need something. Event-driven webhooks are fine if you really need them.
 - **Agent status feeds.** If it matters, it's a reply in the thread where someone asked.
@@ -70,6 +70,7 @@ pitfalls, and how to verify. Placeholders are in angle brackets (`<owner>/<repo>
 
 ## Contributing
 
-PRs welcome. Run `./scripts/scrub-check.sh` first. It fails on anything that looks like
-personal data or credentials. Keep your own org's names in a private denylist outside the repo
+PRs welcome. Run `./scripts/scrub-check.sh` first. It fails on common
+patterns for personal data and credentials, in files and in your unpushed commits. It's a
+backstop, so read your own diff too. Keep your own org's names in a private denylist outside the repo
 (see the script header).

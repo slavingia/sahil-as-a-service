@@ -11,7 +11,7 @@ Placeholders: `<app>` (scheme/workspace), `<bundle-id>`, `<team-id>`, `<repo>` =
 
 ## 1. Gate: only ship when something is new
 1. Keep a state file with the last shipped commit: `~/.hermes/state/<app>-last-tester-build`.
-2. A cheap gate script (prints nothing when there is nothing to do, so a scheduled agent stays silent):
+2. A cheap gate script (prints nothing when there is nothing to do, so it's safe to run any time):
    - `git fetch origin <default-branch>`; `LAST=$(cat $STATE)`; missing state file -> print "ship manually and write state", exit.
    - `git log --format=%s $LAST..origin/<default-branch> | grep -vE '^Build [0-9]+$|^Bump build'`; empty -> exit silently.
    - Otherwise print the merged subjects, the CI verdict for that head, and `git diff --stat $LAST..origin/<default-branch> -- ios android package.json app.json | tail -1` (empty = JS-only change).
@@ -38,7 +38,7 @@ xcrun altool --upload-app -f /tmp/<app>-$BUILD-export/<app>.ipa -t ios -u "$APPL
 ```
 - Run the archive in the background with notify-on-complete; it is the long pole. A tool's `wait` may be clamped to ~60 s, so rely on the notification, not blocking.
 - Success marker: `UPLOAD SUCCEEDED`. Then wait for "processing" to finish in App Store Connect before testers can install; poll via the ASC API (a small script) rather than refreshing a page.
-- Keychain: store the app-specific password once (`xcrun altool` reads `@keychain:NAME`). Never read it back with `security ... -w` in an agent (it blocks on a GUI prompt). `security add-generic-password -T <path>` with a nonexistent path aborts silently with exit 0; verify with an altool probe after saving.
+- Keychain: store the app-specific password once (`xcrun altool` reads `@keychain:NAME`). `altool` reads it itself, so an agent has no reason to fetch it with `security ... -w` (which can block on a GUI prompt). `security add-generic-password -T <path>` with a nonexistent path aborts silently with exit 0; verify with an altool probe after saving.
 - **New iOS entitlement => check the provisioning profile before archiving** (Associated Domains, Push, App Groups). A profile without the capability fails the archive late. Regenerate the profile first.
 - Pods must be installed with the same build-profile env as the archive; a module excluded at `pod install` is silently missing in the shipped binary. Assert it (`grep -c <Module> ios/Pods/Manifest.lock` >= 1).
 - A mid-ship native fix that lands on the branch after the bump commit changes the shipped hash. Re-write the state file with the real commit that was archived.

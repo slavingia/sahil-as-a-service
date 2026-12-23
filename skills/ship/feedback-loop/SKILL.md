@@ -1,6 +1,6 @@
 ---
 name: feedback-loop
-description: Run a chat feedback loop: terse feedback in Telegram/Servant becomes a branch, a fix, screenshots for approval, then merge and reply with before/after.
+description: "Run a chat feedback loop: terse feedback in Telegram/Servant becomes a branch, a fix, screenshots for approval, then merge and reply with before/after."
 ---
 
 # Feedback loop (chat -> issue -> fix -> build -> reply)
@@ -24,13 +24,16 @@ Contract: **apply on a feedback branch -> send screenshots back -> merge only af
 5. **Before/after shots from the same rig and viewport.** Capture "before" from a clean checkout of the base, "after" from the branch, with the same seed data. Prove the bundler is serving new code (grep the served bundle for a new string) before shooting; a long-running dev server serves stale code. Look at every image yourself.
 6. **Reply to the chat.** Text reply first: what changed in plain words, assumptions, checks done. Then each image as its own bare media message (composite before|after if the delta is subtle). Push the feedback branch now so the work survives the session.
 7. **Wait for approval** ("perfect", "ship it", thumbs-up). Revision feedback means iterate on the same branch and re-send.
-8. **Merge on approval:**
+8. **Merge on approval**, through a PR by default:
    ```bash
    cd ~/wt/fb-<slug> && git fetch origin && git rebase origin/<base>
    npx tsc --noEmit && npx jest --silent
-   git push origin HEAD:<base>          # fast-forward only; rejected = fetch, rebase, retest
+   git push --force-with-lease origin feedback/<slug>   # your own branch, rewritten by the rebase
+   gh pr create --base <base> --head feedback/<slug> --title "<what changed>" --body-file /tmp/pr.md
+   gh pr merge feedback/<slug> --squash                 # once checks pass
    git push origin --delete feedback/<slug>
    ```
+   If your policy allows direct pushes, replace the first three with `git push origin HEAD:<base>` (fast-forward only; rejected = fetch, rebase, retest).
 9. **Cleanup and close the loop:** `git worktree remove ~/wt/fb-<slug>`; reply in the *original* thread with what shipped + short sha, say honestly when it lands ("in the next tester build", not "live"), and close the issue. If a tester build goes out, tell them the build number.
 
 ## Annotated images ("read the image, notes within")

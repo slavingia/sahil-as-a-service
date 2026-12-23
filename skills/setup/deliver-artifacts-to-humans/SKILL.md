@@ -29,7 +29,7 @@ description: Get screenshots, videos, PDFs and memos to a person via chat (Teleg
 - A stale deliverable sent fast is worse than a fresh one in ten minutes: say "building it, ~10 min", rebuild, then send.
 
 ## 3. Email (Gmail SMTP with an app password)
-Works anywhere with Python 3 and no extra tooling. Use a **dedicated sending mailbox**, not your personal account: an app password grants full mailbox read as well as send. The human creates it and stores it once in the OS keychain (macOS: `security add-generic-password -s gmail-app-password -a <you> -w`), never in a file.
+Works anywhere with Python 3 and no extra tooling. Use a **dedicated sending mailbox**, not your personal account: an app password grants full mailbox read as well as send. The human creates it and stores it once in the OS keychain (macOS: `security add-generic-password -s gmail-app-password -a <you> -w`), never in a file. The script below reads it straight into memory; never print it. If the read hangs, macOS is probably showing a keychain prompt that the human has to approve.
 
 ```python
 import smtplib, mimetypes, subprocess
